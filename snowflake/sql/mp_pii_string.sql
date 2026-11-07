@@ -10,5 +10,13 @@ CASE
       WHEN 'CARD'  THEN val
       ELSE '***'
     END
+  -- Marketing may segment customers but must not identify them.
+  WHEN CURRENT_ROLE() = 'MARKETING' THEN
+    CASE SYSTEM$GET_TAG_ON_CURRENT_COLUMN('${tag}')
+      WHEN 'NAME'  THEN REGEXP_REPLACE(val, '(.).', '\\1*')
+      WHEN 'EMAIL' THEN 'u_' || LEFT(SHA2(LOWER(val)), 10) || '@' || SPLIT_PART(val, '@', 2)
+      WHEN 'IP'    THEN SPLIT_PART(val, '.', 1) || '.' || SPLIT_PART(val, '.', 2) || '.0.0'
+      ELSE '***'
+    END
   ELSE '***'
 END
